@@ -187,7 +187,7 @@ class _VotacionScreenState extends State<VotacionScreen> {
               )
             else
               DropdownButtonFormField<Estudiante>(
-                value: _selectedEstudiante,
+                initialValue: _selectedEstudiante,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Estudiante habilitado',
@@ -222,7 +222,7 @@ class _VotacionScreenState extends State<VotacionScreen> {
             if (!_esVotoNulo) ...[
               const SizedBox(height: 8),
               DropdownButtonFormField<ListaElectoral>(
-                value: _selectedLista,
+                initialValue: _selectedLista,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Lista Electoral',
@@ -338,7 +338,7 @@ class _VotacionScreenState extends State<VotacionScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: vm.votos.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (_, index) {
                   final voto = vm.votos[index];
                   return ListTile(
