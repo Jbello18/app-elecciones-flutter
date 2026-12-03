@@ -8,6 +8,10 @@ import 'features/auth/data/auth_remote_data_source.dart';
 import 'features/auth/data/auth_repository_impl.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/auth_view_model.dart';
+import 'features/candidatos/data/candidatos_remote_data_source.dart';
+import 'features/candidatos/data/candidatos_repository_impl.dart';
+import 'features/candidatos/domain/candidatos_repository.dart';
+import 'features/candidatos/presentation/candidatos_view_model.dart';
 import 'features/estudiantes/data/estudiantes_remote_data_source.dart';
 import 'features/estudiantes/data/estudiantes_repository_impl.dart';
 import 'features/estudiantes/domain/estudiantes_repository.dart';
@@ -35,6 +39,8 @@ Future<void> main() async {
       EstudiantesRepositoryImpl(EstudiantesRemoteDataSource(client));
   final ListasRepository listasRepository =
       ListasRepositoryImpl(ListasRemoteDataSource(client));
+  final CandidatosRepository candidatosRepository =
+      CandidatosRepositoryImpl(CandidatosRemoteDataSource(client));
   final VotosRepository votosRepository =
       VotosRepositoryImpl(VotosRemoteDataSource(client));
 
@@ -51,6 +57,7 @@ Future<void> main() async {
         Provider<AuthRepository>.value(value: authRepository),
         Provider<EstudiantesRepository>.value(value: estudiantesRepository),
         Provider<ListasRepository>.value(value: listasRepository),
+        Provider<CandidatosRepository>.value(value: candidatosRepository),
         Provider<VotosRepository>.value(value: votosRepository),
         ChangeNotifierProvider<AuthViewModel>.value(value: authViewModel),
         ChangeNotifierProvider<EstudiantesViewModel>(
@@ -58,6 +65,12 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider<ListasViewModel>(
           create: (_) => ListasViewModel(listasRepository),
+        ),
+        ChangeNotifierProvider<CandidatosViewModel>(
+          create: (_) => CandidatosViewModel(
+            candidatosRepository,
+            listasRepository,
+          ),
         ),
         ChangeNotifierProvider<VotosViewModel>(
           create: (_) => VotosViewModel(
