@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:app_elecciones_flutter/core/widgets/state_views.dart';
 import 'listas_view_model.dart';
@@ -37,6 +38,14 @@ class _ListaDetalleScreenState extends State<ListaDetalleScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Detalle Lista #${widget.listaId}'),
+        actions: [
+          if (vm.selectedLista != null)
+            IconButton(
+              tooltip: 'Editar lista electoral',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => context.push('/listas/editar/${widget.listaId}'),
+            ),
+        ],
       ),
       body: ResponsiveBody(
         maxWidth: 680,
@@ -80,18 +89,25 @@ class _ListaDetalleScreenState extends State<ListaDetalleScreen> {
             ),
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 34,
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    '${lista.numero}',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: accentColor,
+                if (lista.logo.trim().startsWith('http'))
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.network(
+                      lista.logo.trim(),
+                      width: 76,
+                      height: 76,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _NumeroBadge(
+                        numero: lista.numero,
+                        accentColor: accentColor,
+                      ),
                     ),
+                  )
+                else
+                  _NumeroBadge(
+                    numero: lista.numero,
+                    accentColor: accentColor,
                   ),
-                ),
                 const SizedBox(height: 14),
                 Text(
                   lista.nombre,
@@ -110,7 +126,47 @@ class _ListaDetalleScreenState extends State<ListaDetalleScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          if ((lista.presidente != null && lista.presidente!.isNotEmpty) ||
+              (lista.vicepresidente != null &&
+                  lista.vicepresidente!.isNotEmpty)) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Binomio Directivo',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    if (lista.presidente != null &&
+                        lista.presidente!.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const CircleAvatar(child: Icon(Icons.person)),
+                        title: Text(lista.presidente!),
+                        subtitle: const Text('Presidente/a'),
+                      ),
+                    ],
+                    if (lista.vicepresidente != null &&
+                        lista.vicepresidente!.isNotEmpty)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading:
+                            const CircleAvatar(child: Icon(Icons.person_outline)),
+                        title: Text(lista.vicepresidente!),
+                        subtitle: const Text('Vicepresidente/a'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -136,6 +192,29 @@ class _ListaDetalleScreenState extends State<ListaDetalleScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _NumeroBadge extends StatelessWidget {
+  final int numero;
+  final Color accentColor;
+
+  const _NumeroBadge({required this.numero, required this.accentColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      radius: 34,
+      backgroundColor: Colors.white,
+      child: Text(
+        '$numero',
+        style: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.bold,
+          color: accentColor,
+        ),
       ),
     );
   }
