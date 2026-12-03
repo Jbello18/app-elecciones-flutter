@@ -34,4 +34,32 @@ class EstudiantesRepositoryImpl implements EstudiantesRepository {
     );
     await _remoteDataSource.insertEstudiante(model);
   }
+
+  @override
+  Future<void> actualizarEstudiante({
+    required int id,
+    required String cedula,
+    required String nombre,
+    required String apellido,
+    required String curso,
+    required int numeroLista,
+    required bool estado,
+  }) async {
+    final model = EstudianteModel(
+      id: id,
+      cedula: cedula,
+      nombre: nombre,
+      apellido: apellido,
+      curso: curso,
+      numeroLista: numeroLista,
+      voto: false,
+      estado: estado,
+    );
+    await _remoteDataSource.updateEstudiante(model);
+  }
+
+  @override
+  Future<void> eliminarEstudiante(int id) async {
+    await _remoteDataSource.deleteEstudiante(id);
+  }
 }

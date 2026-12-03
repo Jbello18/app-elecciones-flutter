@@ -36,4 +36,15 @@ class EstudianteModel extends Estudiante {
       'estado': estado,
     };
   }
+
+  Map<String, dynamic> toUpdateJson() {
+    return {
+      'cedula': cedula.trim(),
+      'nombre': nombre.trim(),
+      'apellido': apellido.trim(),
+      'curso': curso.trim(),
+      'numero_lista': numeroLista,
+      'estado': estado,
+    };
+  }
 }
