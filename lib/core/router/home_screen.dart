@@ -59,7 +59,14 @@ class HomeScreen extends StatelessWidget {
         color: Colors.deepOrange,
         route: '/votos',
       ),
-    ];
+      _ModuleItem(
+          title: 'Resultados y Escrutinio',
+          subtitle: 'Porcentajes de participación, abstención y conteo por lista',
+          icon: Icons.bar_chart_rounded,
+          color: Colors.purple,
+          route: '/resultados',
+        ),
+      ];
 
     return Scaffold(
       appBar: AppBar(
