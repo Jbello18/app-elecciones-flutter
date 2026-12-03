@@ -317,7 +317,7 @@ class _DashboardStatisticsGrid extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: isWide ? 4 : 2,
-            childAspectRatio: isWide ? 1.45 : 1.75,
+            childAspectRatio: isWide ? 1.55 : 1.5,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
           ),
@@ -353,7 +353,7 @@ class _StatisticCard extends StatelessWidget {
     return Card(
       elevation: 1,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -369,12 +369,18 @@ class _StatisticCard extends StatelessWidget {
                   ),
                   child: Icon(stat.icon, color: stat.color, size: 18),
                 ),
-                Text(
-                  stat.value,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: stat.color,
-                      ),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      stat.value,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: stat.color,
+                          ),
+                    ),
+                  ),
                 ),
               ],
             ),

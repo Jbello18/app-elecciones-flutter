@@ -165,11 +165,15 @@ class _VotacionScreenState extends State<VotacionScreen> {
               children: [
                 Icon(Icons.how_to_vote, color: colors.primary),
                 const SizedBox(width: 8),
-                Text(
-                  'Registrar Sufragio (Transacción)',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                Expanded(
+                  child: Text(
+                    'Registrar Sufragio (Transacción)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                 ),
               ],
             ),
