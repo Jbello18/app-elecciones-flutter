@@ -81,6 +81,13 @@ class _HomeScreenState extends State<HomeScreen> {
         color: Colors.purple,
         route: '/resultados',
       ),
+      const _ModuleItem(
+        title: 'Candidatos',
+        subtitle: 'Registrar presidente y vicepresidente por lista electoral',
+        icon: Icons.how_to_reg_rounded,
+        color: Colors.blue,
+        route: '/candidatos',
+      ),
     ];
 
     return Scaffold(

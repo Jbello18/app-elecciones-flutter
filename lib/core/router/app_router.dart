@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:app_elecciones_flutter/features/auth/presentation/auth_view_model.dart';
 import 'package:app_elecciones_flutter/features/auth/presentation/login_screen.dart';
 import 'package:app_elecciones_flutter/features/auth/presentation/register_screen.dart';
+import 'package:app_elecciones_flutter/features/candidatos/presentation/candidato_form_screen.dart';
+import 'package:app_elecciones_flutter/features/candidatos/presentation/candidatos_screen.dart';
 import 'package:app_elecciones_flutter/features/estudiantes/presentation/estudiantes_screen.dart';
 import 'package:app_elecciones_flutter/features/listas/presentation/lista_detalle_screen.dart';
 import 'package:app_elecciones_flutter/features/listas/presentation/lista_electoral_form_screen.dart';
@@ -65,6 +67,21 @@ class AppRouter {
           builder: (_, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
             return ListaDetalleScreen(listaId: id);
+          },
+        ),
+        GoRoute(
+          path: '/candidatos',
+          builder: (_, _) => const CandidatosScreen(),
+        ),
+        GoRoute(
+          path: '/candidatos/nuevo',
+          builder: (_, _) => const CandidatoFormScreen(),
+        ),
+        GoRoute(
+          path: '/candidatos/editar/:id',
+          builder: (_, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            return CandidatoFormScreen(candidatoId: id);
           },
         ),
         GoRoute(
