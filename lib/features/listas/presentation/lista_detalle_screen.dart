@@ -97,7 +97,7 @@ class _ListaDetalleScreenState extends State<ListaDetalleScreen> {
                       width: 76,
                       height: 76,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _NumeroBadge(
+                      errorBuilder: (_, _, _) => _NumeroBadge(
                         numero: lista.numero,
                         accentColor: accentColor,
                       ),
