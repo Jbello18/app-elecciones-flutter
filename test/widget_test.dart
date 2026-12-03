@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:provider/provider.dart';
+import 'package:app_elecciones_flutter/features/auth/domain/auth_repository.dart';
+import 'package:app_elecciones_flutter/features/auth/domain/auth_user.dart';
+import 'package:app_elecciones_flutter/features/auth/presentation/auth_view_model.dart';
+import 'package:app_elecciones_flutter/features/auth/presentation/login_screen.dart';
 
-import 'package:app_elecciones_flutter/main.dart';
+class MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('LoginScreen renderiza formulario de acceso correctamente',
+      (tester) async {
+    final mockRepo = MockAuthRepository();
+    when(() => mockRepo.currentUser).thenReturn(null);
+    when(() => mockRepo.onAuthStateChanged)
+        .thenAnswer((_) => const Stream<AuthUser?>.empty());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final authVm = AuthViewModel(mockRepo);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthViewModel>.value(
+        value: authVm,
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Elecciones Escolares'), findsOneWidget);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
   });
 }
