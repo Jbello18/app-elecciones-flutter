@@ -47,9 +47,15 @@ Future<void> main() async {
   // Capa de Dominio (Casos de uso)
   final registrarVotoUseCase = RegistrarVotoUseCase(votosRepository);
 
-  // ViewModel de Autenticación y Router protegido
+  // ViewModels y Router protegido por sesión, rol y estado de votación
   final authViewModel = AuthViewModel(authRepository);
-  final router = AppRouter.createRouter(authViewModel);
+  final votosViewModel = VotosViewModel(
+    votosRepository,
+    estudiantesRepository,
+    listasRepository,
+    registrarVotoUseCase,
+  );
+  final router = AppRouter.createRouter(authViewModel, votosViewModel);
 
   runApp(
     MultiProvider(
@@ -72,14 +78,7 @@ Future<void> main() async {
             listasRepository,
           ),
         ),
-        ChangeNotifierProvider<VotosViewModel>(
-          create: (_) => VotosViewModel(
-            votosRepository,
-            estudiantesRepository,
-            listasRepository,
-            registrarVotoUseCase,
-          ),
-        ),
+        ChangeNotifierProvider<VotosViewModel>.value(value: votosViewModel),
       ],
       child: EleccionesApp(router: router),
     ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_elecciones_flutter/features/auth/presentation/auth_view_model.dart';
 import 'package:app_elecciones_flutter/features/auth/presentation/login_screen.dart';
@@ -10,13 +11,17 @@ import 'package:app_elecciones_flutter/features/listas/presentation/lista_electo
 import 'package:app_elecciones_flutter/features/listas/presentation/listas_screen.dart';
 import 'package:app_elecciones_flutter/features/votos/presentation/resultados_screen.dart';
 import 'package:app_elecciones_flutter/features/votos/presentation/votacion_screen.dart';
+import 'package:app_elecciones_flutter/features/votos/presentation/votos_view_model.dart';
 import 'home_screen.dart';
 
 class AppRouter {
-  static GoRouter createRouter(AuthViewModel authViewModel) {
+  static GoRouter createRouter(
+    AuthViewModel authViewModel,
+    VotosViewModel votosViewModel,
+  ) {
     return GoRouter(
       initialLocation: '/',
-      refreshListenable: authViewModel,
+      refreshListenable: Listenable.merge([authViewModel, votosViewModel]),
       redirect: (context, state) {
         final isLoggedIn = authViewModel.isAuthenticated;
         final location = state.matchedLocation;
@@ -28,6 +33,25 @@ class AppRouter {
         if (isLoggedIn && isAuthRoute) {
           return '/';
         }
+        if (!isLoggedIn) {
+          return null;
+        }
+
+        final isAdmin = authViewModel.user?.isAdmin ?? false;
+        final isAdminRoute = location == '/estudiantes' ||
+            location.startsWith('/listas') ||
+            location.startsWith('/candidatos');
+
+        if (isAdminRoute && !isAdmin) {
+          return '/';
+        }
+
+        if (location == '/resultados' &&
+            !isAdmin &&
+            votosViewModel.votacionesAbiertas) {
+          return '/';
+        }
+
         return null;
       },
       routes: [
