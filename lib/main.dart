@@ -8,6 +8,10 @@ import 'features/auth/data/auth_remote_data_source.dart';
 import 'features/auth/data/auth_repository_impl.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/auth_view_model.dart';
+import 'features/candidatos/data/candidatos_remote_data_source.dart';
+import 'features/candidatos/data/candidatos_repository_impl.dart';
+import 'features/candidatos/domain/candidatos_repository.dart';
+import 'features/candidatos/presentation/candidatos_view_model.dart';
 import 'features/estudiantes/data/estudiantes_remote_data_source.dart';
 import 'features/estudiantes/data/estudiantes_repository_impl.dart';
 import 'features/estudiantes/domain/estudiantes_repository.dart';
@@ -35,15 +39,23 @@ Future<void> main() async {
       EstudiantesRepositoryImpl(EstudiantesRemoteDataSource(client));
   final ListasRepository listasRepository =
       ListasRepositoryImpl(ListasRemoteDataSource(client));
+  final CandidatosRepository candidatosRepository =
+      CandidatosRepositoryImpl(CandidatosRemoteDataSource(client));
   final VotosRepository votosRepository =
       VotosRepositoryImpl(VotosRemoteDataSource(client));
 
   // Capa de Dominio (Casos de uso)
   final registrarVotoUseCase = RegistrarVotoUseCase(votosRepository);
 
-  // ViewModel de Autenticación y Router protegido
+  // ViewModels y Router protegido por sesión, rol y estado de votación
   final authViewModel = AuthViewModel(authRepository);
-  final router = AppRouter.createRouter(authViewModel);
+  final votosViewModel = VotosViewModel(
+    votosRepository,
+    estudiantesRepository,
+    listasRepository,
+    registrarVotoUseCase,
+  );
+  final router = AppRouter.createRouter(authViewModel, votosViewModel);
 
   runApp(
     MultiProvider(
@@ -51,6 +63,7 @@ Future<void> main() async {
         Provider<AuthRepository>.value(value: authRepository),
         Provider<EstudiantesRepository>.value(value: estudiantesRepository),
         Provider<ListasRepository>.value(value: listasRepository),
+        Provider<CandidatosRepository>.value(value: candidatosRepository),
         Provider<VotosRepository>.value(value: votosRepository),
         ChangeNotifierProvider<AuthViewModel>.value(value: authViewModel),
         ChangeNotifierProvider<EstudiantesViewModel>(
@@ -59,14 +72,13 @@ Future<void> main() async {
         ChangeNotifierProvider<ListasViewModel>(
           create: (_) => ListasViewModel(listasRepository),
         ),
-        ChangeNotifierProvider<VotosViewModel>(
-          create: (_) => VotosViewModel(
-            votosRepository,
-            estudiantesRepository,
+        ChangeNotifierProvider<CandidatosViewModel>(
+          create: (_) => CandidatosViewModel(
+            candidatosRepository,
             listasRepository,
-            registrarVotoUseCase,
           ),
         ),
+        ChangeNotifierProvider<VotosViewModel>.value(value: votosViewModel),
       ],
       child: EleccionesApp(router: router),
     ),

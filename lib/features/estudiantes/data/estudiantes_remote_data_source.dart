@@ -21,4 +21,15 @@ class EstudiantesRemoteDataSource {
   Future<void> insertEstudiante(EstudianteModel model) async {
     await _client.from('estudiantes').insert(model.toInsertJson());
   }
+
+  Future<void> updateEstudiante(EstudianteModel model) async {
+    await _client
+        .from('estudiantes')
+        .update(model.toUpdateJson())
+        .eq('id', model.id);
+  }
+
+  Future<void> deleteEstudiante(int id) async {
+    await _client.from('estudiantes').delete().eq('id', id);
+  }
 }

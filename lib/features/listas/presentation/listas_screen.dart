@@ -45,6 +45,11 @@ class _ListasScreenState extends State<ListasScreen> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/listas/nueva'),
+        icon: const Icon(Icons.add),
+        label: const Text('Nueva lista'),
+      ),
       body: ResponsiveBody(child: _buildBody(vm)),
     );
   }
@@ -75,7 +80,7 @@ class _ListasScreenState extends State<ListasScreen> {
         final isWide = constraints.maxWidth >= 650;
         if (isWide) {
           return GridView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               childAspectRatio: 2.3,
@@ -96,9 +101,9 @@ class _ListasScreenState extends State<ListasScreen> {
         return RefreshIndicator(
           onRefresh: vm.cargarListas,
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             itemCount: vm.listas.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, index) => _ListaCard(
               lista: vm.listas[index],
               accentColor: _parseHexColor(
@@ -168,6 +173,18 @@ class _ListaCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (lista.presidente != null &&
+                          lista.presidente!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'Pres.: ${lista.presidente}',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Text(
                         lista.descripcion ?? 'Sin propuesta registrada',

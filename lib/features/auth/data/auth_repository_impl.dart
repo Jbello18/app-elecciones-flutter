@@ -11,10 +11,16 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthUser? _mapUser(User? user) {
     if (user == null) return null;
     final metaName = user.userMetadata?['full_name'] as String?;
+    final metaRole = user.userMetadata?['role'] as String?;
+    final normalizedRole = (metaRole == null || metaRole.trim().isEmpty)
+        ? 'estudiante'
+        : metaRole.trim().toLowerCase();
+
     return AuthUser(
       id: user.id,
       email: user.email ?? '',
       fullName: metaName,
+      role: normalizedRole,
     );
   }
 

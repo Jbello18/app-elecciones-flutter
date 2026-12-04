@@ -28,4 +28,15 @@ class ListasRemoteDataSource {
 
     return ListaElectoralModel.fromJson(response);
   }
+
+  Future<void> insertLista(ListaElectoralModel model) async {
+    await _client.from('lista_electoral').insert(model.toPayload());
+  }
+
+  Future<void> updateLista(ListaElectoralModel model) async {
+    await _client
+        .from('lista_electoral')
+        .update(model.toPayload())
+        .eq('id', model.id);
+  }
 }
