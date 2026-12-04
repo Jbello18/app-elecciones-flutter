@@ -50,15 +50,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final authVm = context.watch<AuthViewModel>();
     final votosVm = context.watch<VotosViewModel>();
     final user = authVm.user;
+    final isAdmin = user?.isAdmin ?? false;
+    final puedeVerResultados = isAdmin || !votosVm.votacionesAbiertas;
     final colors = Theme.of(context).colorScheme;
 
-    final modules = [
+    final allModules = [
       const _ModuleItem(
         title: 'Estudiantes (Padrón)',
         subtitle: 'Consultar padrón electoral, editar y habilitar votantes',
         icon: Icons.school_rounded,
         color: Colors.indigo,
         route: '/estudiantes',
+        adminOnly: true,
       ),
       const _ModuleItem(
         title: 'Listas Electorales',
@@ -66,6 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.ballot_rounded,
         color: Colors.teal,
         route: '/listas',
+        adminOnly: true,
+      ),
+      const _ModuleItem(
+        title: 'Candidatos',
+        subtitle: 'Registrar presidente y vicepresidente por lista electoral',
+        icon: Icons.how_to_reg_rounded,
+        color: Colors.blue,
+        route: '/candidatos',
+        adminOnly: true,
       ),
       const _ModuleItem(
         title: 'Urna de Votación',
@@ -80,15 +92,15 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.bar_chart_rounded,
         color: Colors.purple,
         route: '/resultados',
-      ),
-      const _ModuleItem(
-        title: 'Candidatos',
-        subtitle: 'Registrar presidente y vicepresidente por lista electoral',
-        icon: Icons.how_to_reg_rounded,
-        color: Colors.blue,
-        route: '/candidatos',
+        requiresClosedVotingForStudent: true,
       ),
     ];
+
+    final modules = allModules.where((m) {
+      if (m.adminOnly && !isAdmin) return false;
+      if (m.requiresClosedVotingForStudent && !puedeVerResultados) return false;
+      return true;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -119,8 +131,47 @@ class _HomeScreenState extends State<HomeScreen> {
                 _WelcomeElectionCard(
                   userName: user?.fullName,
                   userEmail: user?.email ?? '',
+                  roleLabel: isAdmin ? 'Administrador' : 'Estudiante',
+                  votacionesAbiertas: votosVm.votacionesAbiertas,
                   colors: colors,
                 ),
+                if (isAdmin) ...[
+                  const SizedBox(height: 14),
+                  Card(
+                    child: SwitchListTile(
+                      secondary: Icon(
+                        votosVm.votacionesAbiertas
+                            ? Icons.lock_open_rounded
+                            : Icons.lock_rounded,
+                        color: votosVm.votacionesAbiertas
+                            ? Colors.green
+                            : Colors.red,
+                      ),
+                      title: const Text('Estado de la votación'),
+                      subtitle: Text(
+                        votosVm.votacionesAbiertas
+                            ? 'Abierta (resultados ocultos para estudiantes)'
+                            : 'Cerrada (resultados visibles para todos)',
+                      ),
+                      value: votosVm.votacionesAbiertas,
+                      onChanged: votosVm.setVotacionesAbiertas,
+                    ),
+                  ),
+                ] else if (votosVm.votacionesAbiertas) ...[
+                  const SizedBox(height: 14),
+                  Card(
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.info_outline_rounded,
+                        color: colors.primary,
+                      ),
+                      title: const Text('Resultados en reserva'),
+                      subtitle: const Text(
+                        'Podrás consultar el escrutinio cuando el administrador cierre las votaciones.',
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -192,11 +243,15 @@ class _HomeScreenState extends State<HomeScreen> {
 class _WelcomeElectionCard extends StatelessWidget {
   final String? userName;
   final String userEmail;
+  final String roleLabel;
+  final bool votacionesAbiertas;
   final ColorScheme colors;
 
   const _WelcomeElectionCard({
     required this.userName,
     required this.userEmail,
+    required this.roleLabel,
+    required this.votacionesAbiertas,
     required this.colors,
   });
 
@@ -237,6 +292,11 @@ class _WelcomeElectionCard extends StatelessWidget {
                         userEmail,
                         style: TextStyle(color: colors.onPrimaryContainer),
                       ),
+                      const SizedBox(height: 6),
+                      Chip(
+                        label: Text('Rol: $roleLabel'),
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ],
                   ),
                 ),
@@ -251,15 +311,17 @@ class _WelcomeElectionCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.circle,
                     size: 10,
-                    color: Colors.green,
+                    color: votacionesAbiertas ? Colors.green : Colors.red,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Proceso Electoral Activo • Sincronizado con Supabase',
+                      votacionesAbiertas
+                          ? 'Proceso Electoral Activo • Sincronizado con Supabase'
+                          : 'Votaciones Cerradas • Escrutinio Disponible',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -405,6 +467,8 @@ class _ModuleItem {
   final IconData icon;
   final Color color;
   final String route;
+  final bool adminOnly;
+  final bool requiresClosedVotingForStudent;
 
   const _ModuleItem({
     required this.title,
@@ -412,6 +476,8 @@ class _ModuleItem {
     required this.icon,
     required this.color,
     required this.route,
+    this.adminOnly = false,
+    this.requiresClosedVotingForStudent = false,
   });
 }
 

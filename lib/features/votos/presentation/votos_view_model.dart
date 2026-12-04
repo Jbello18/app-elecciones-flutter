@@ -29,6 +29,7 @@ class VotosViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   bool _isSubmitting = false;
+  bool _votacionesAbiertas = true;
   String? _errorMessage;
 
   List<VotoRegistrado> get votos => _votos;
@@ -39,6 +40,7 @@ class VotosViewModel extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
+  bool get votacionesAbiertas => _votacionesAbiertas;
   String? get errorMessage => _errorMessage;
 
   int get totalVotos => _votos.length;
@@ -60,6 +62,11 @@ class VotosViewModel extends ChangeNotifier {
       }
     }
     return map;
+  }
+
+  void setVotacionesAbiertas(bool abierta) {
+    _votacionesAbiertas = abierta;
+    notifyListeners();
   }
 
   Future<void> cargarDatosVotacion() async {
@@ -95,6 +102,10 @@ class VotosViewModel extends ChangeNotifier {
     int? listaElectoralId,
     required bool esVotoNulo,
   }) async {
+    if (!_votacionesAbiertas) {
+      return 'Las votaciones se encuentran cerradas.';
+    }
+
     _isSubmitting = true;
     notifyListeners();
 
