@@ -62,7 +62,7 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _user = await _authRepository.signUp(
+      await _authRepository.signUp(
         email: email,
         password: password,
         fullName: fullName,
